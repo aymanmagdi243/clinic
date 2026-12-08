@@ -1,6 +1,3 @@
-// data.js - shared file (used by Member 7 and Member 8)
-// Data is saved in the browser (localStorage). No server.
-
 function getData(key) {
   var text = localStorage.getItem(key);
   if (text == null) { return []; }
