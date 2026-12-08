@@ -1,7 +1,4 @@
-// Patient side (Member 7)
-// Used by index.html and the patient-*.html pages. data.js must be loaded first.
 
-// the patient who is logged in now (or null)
 function getPatient() {
     let user = getUser();
     if (user === null || user.role !== "patient") {
