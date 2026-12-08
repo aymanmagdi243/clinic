@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>Manage Doctors</title>
+</head>
+<body>
+<h1>Manage Doctors</h1>
+<div id="nav">
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="admin-doctors.html">Doctors</a>
+<a href="admin-patients.html">Patients</a>
+<a href="admin-appointments.html">Appointments</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<table id="table"></table>
+
+<h2 id="formTitle">Add Doctor</h2>
+<form id="doctorForm" onsubmit="return saveDoctor()">
+  <input type="hidden" id="id">
+  <input id="name" placeholder="Full name" required>
+  <input id="email" type="email" placeholder="Email" required>
+  <input id="phone" placeholder="Phone" required>
+  <select id="specialty"></select>
+  <input id="license" placeholder="License number" required>
+  <input id="fee" type="number" placeholder="Fee" required>
+  <input id="password" placeholder="Password" required>
+  <button>Save</button>
+</form>
+<p id="msg"></p>
+
+<script src="data.js"></script>
+<script>
+checkRole("admin");
+var specialties = getData("specialties");
+var select = document.getElementById("specialty");
+for (var i = 0; i < specialties.length; i++) {
+  select.innerHTML = select.innerHTML + '<option value="' + specialties[i].specialtyId + '">' + specialties[i].name + '</option>';
+}
+
+function showTable() {
+  var doctors = getData("doctors");
+  var html = "<tr><th>ID</th><th>Name</th><th>Specialty</th><th>Email</th><th>Phone</th><th>License</th><th>Fee</th><th>Action</th></tr>";
+  for (var i = 0; i < doctors.length; i++) {
+    var d = doctors[i];
+    var sp = findItem(specialties, "specialtyId", d.specialtyId);
+    html = html + "<tr><td>" + d.doctorId + "</td><td>" + d.fullName + "</td><td>" + sp.name + "</td><td>" + d.email + "</td><td>" + d.phone + "</td><td>" + d.licenseNumber + "</td><td>" + d.consultationFee + "</td>";
+    html = html + '<td><button onclick="editDoctor(' + d.doctorId + ')">Edit</button> <button onclick="removeDoctor(' + d.doctorId + ')">Remove</button></td></tr>';
+  }
+  document.getElementById("table").innerHTML = html;
+}
+
+function editDoctor(id) {
+  var d = findItem(getData("doctors"), "doctorId", id);
+  document.getElementById("id").value = id;
+  document.getElementById("name").value = d.fullName;
+  document.getElementById("email").value = d.email;
+  document.getElementById("phone").value = d.phone;
+  document.getElementById("specialty").value = d.specialtyId;
+  document.getElementById("license").value = d.licenseNumber;
+  document.getElementById("fee").value = d.consultationFee;
+  document.getElementById("password").value = d.passwordHash;
+  document.getElementById("formTitle").textContent = "Edit Doctor";
+}
+
+function saveDoctor() {
+  var doctors = getData("doctors");
+  var id = document.getElementById("id").value;
+  var email = document.getElementById("email").value;
+
+  // the email must not belong to another doctor
+  for (var i = 0; i < doctors.length; i++) {
+    if (doctors[i].email == email && doctors[i].doctorId != id) {
+      document.getElementById("msg").textContent = "This email is already used";
+      return false;
+    }
+  }
+
+  var d;
+  if (id == "") {                         // add a new doctor
+    d = { doctorId: nextId(doctors, "doctorId") };
+    doctors.push(d);
+  } else {                                // edit an old doctor
+    d = findItem(doctors, "doctorId", id);
+  }
+  d.fullName = document.getElementById("name").value;
+  d.email = email;
+  d.phone = document.getElementById("phone").value;
+  d.specialtyId = Number(document.getElementById("specialty").value);
+  d.licenseNumber = document.getElementById("license").value;
+  d.consultationFee = Number(document.getElementById("fee").value);
+  d.passwordHash = document.getElementById("password").value;
+  saveData("doctors", doctors);
+
+  document.getElementById("doctorForm").reset();
+  document.getElementById("id").value = "";
+  document.getElementById("formTitle").textContent = "Add Doctor";
+  document.getElementById("msg").textContent = "Saved";
+  showTable();
+  return false;
+}
+
+function removeDoctor(id) {
+  var appts = getData("appointments");
+  for (var i = 0; i < appts.length; i++) {
+    if (appts[i].doctorId == id) {
+      alert("Cannot remove: this doctor has appointment records");
+      return;
+    }
+  }
+  if (confirm("Remove this doctor?") == false) { return; }
+
+  var doctors = getData("doctors");
+  var newDoctors = [];
+  for (var j = 0; j < doctors.length; j++) {
+    if (doctors[j].doctorId != id) { newDoctors.push(doctors[j]); }
+  }
+  saveData("doctors", newDoctors);
+
+  var slots = getData("timeSlots");      // remove his slots too
+  var newSlots = [];
+  for (var k = 0; k < slots.length; k++) {
+    if (slots[k].doctorId != id) { newSlots.push(slots[k]); }
+  }
+  saveData("timeSlots", newSlots);
+  showTable();
+}
+
+showTable();
+</script>
+</body>
+</html>

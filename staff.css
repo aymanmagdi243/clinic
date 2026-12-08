@@ -1,0 +1,7 @@
+/* Extra styles for Doctor/Admin pages. Works together with the shared style.css */
+#nav { background: white; padding: 10px; border: 1px solid gray; margin-bottom: 15px; }
+#nav a { color: steelblue; margin-right: 12px; }
+table { border-collapse: collapse; width: 100%; background: white; margin-bottom: 15px; }
+th, td { border: 1px solid gray; padding: 8px; text-align: left; }
+th { background: steelblue; color: white; }
+.stat { display: inline-block; background: white; border: 1px solid gray; padding: 15px; margin: 5px; min-width: 150px; }

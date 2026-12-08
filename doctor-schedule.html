@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>Daily Schedule</title>
+</head>
+<body>
+<h1>Daily Schedule</h1>
+<div id="nav">
+<a href="doctor-dashboard.html">Dashboard</a>
+<a href="doctor-schedule.html">Daily Schedule</a>
+<a href="doctor-appointments.html">Appointments</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<label>Date:</label>
+<input type="date" id="day" onchange="showTable()">
+<table id="table"></table>
+
+<h2>Add Time Slot</h2>
+<form onsubmit="return addSlot()">
+  Start <input type="time" id="start" required>
+  End <input type="time" id="end" required>
+  <button>Add Slot</button>
+</form>
+<p id="msg"></p>
+
+<script src="data.js"></script>
+<script>
+var me = checkRole("doctor");
+document.getElementById("day").value = today();
+
+function showTable() {
+  var date = document.getElementById("day").value;
+  var slots = getData("timeSlots");
+  var html = "<tr><th>Start</th><th>End</th><th>Status</th><th>Patient</th><th>Action</th></tr>";
+  for (var i = 0; i < slots.length; i++) {
+    var s = slots[i];
+    if (s.doctorId == me.id && s.date == date) {
+      var status = "Available";
+      var patientName = "-";
+      var button = '<button onclick="removeSlot(' + s.slotId + ')">Remove</button>';
+      if (isSlotTaken(s.slotId)) {
+        // find the active appointment of this slot
+        var appts = getData("appointments");
+        for (var j = 0; j < appts.length; j++) {
+          if (appts[j].slotId == s.slotId && (appts[j].status == "SCHEDULED" || appts[j].status == "CONFIRMED")) {
+            status = appts[j].status;
+            patientName = findItem(getData("patients"), "patientId", appts[j].patientId).fullName;
+          }
+        }
+        button = "";
+      }
+      html = html + "<tr><td>" + s.startTime + "</td><td>" + s.endTime + "</td><td>" + status + "</td><td>" + patientName + "</td><td>" + button + "</td></tr>";
+    }
+  }
+  document.getElementById("table").innerHTML = html;
+}
+
+function addSlot() {
+  var date = document.getElementById("day").value;
+  var start = document.getElementById("start").value;
+  var end = document.getElementById("end").value;
+  var msg = document.getElementById("msg");
+  var slots = getData("timeSlots");
+
+  if (start >= end) { msg.textContent = "End time must be after start time"; return false; }
+  for (var i = 0; i < slots.length; i++) {
+    if (slots[i].doctorId == me.id && slots[i].date == date && slots[i].startTime == start) {
+      msg.textContent = "This slot already exists";
+      return false;
+    }
+  }
+  slots.push({ slotId: nextId(slots, "slotId"), doctorId: me.id, date: date, startTime: start, endTime: end, isAvailable: true });
+  saveData("timeSlots", slots);
+  msg.textContent = "Slot added";
+  showTable();
+  return false;
+}
+
+function removeSlot(slotId) {
+  var slots = getData("timeSlots");
+  var newList = [];
+  for (var i = 0; i < slots.length; i++) {
+    if (slots[i].slotId != slotId) { newList.push(slots[i]); }
+  }
+  saveData("timeSlots", newList);
+  showTable();
+}
+
+showTable();
+</script>
+</body>
+</html>

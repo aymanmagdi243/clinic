@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>Manage Patients</title>
+</head>
+<body>
+<h1>Manage Patients</h1>
+<div id="nav">
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="admin-doctors.html">Doctors</a>
+<a href="admin-patients.html">Patients</a>
+<a href="admin-appointments.html">Appointments</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<table id="table"></table>
+
+<script src="data.js"></script>
+<script>
+checkRole("admin");
+
+function showTable() {
+  var patients = getData("patients");
+  var html = "<tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Gender</th><th>Action</th></tr>";
+  for (var i = 0; i < patients.length; i++) {
+    var p = patients[i];
+    html = html + "<tr><td>" + p.patientId + "</td><td>" + p.fullName + "</td><td>" + p.email + "</td><td>" + p.phone + "</td><td>" + p.gender + "</td>";
+    html = html + '<td><button onclick="editPatient(' + p.patientId + ')">Edit</button> <button onclick="removePatient(' + p.patientId + ')">Delete</button></td></tr>';
+  }
+  document.getElementById("table").innerHTML = html;
+}
+
+function editPatient(id) {
+  var patients = getData("patients");
+  var p = findItem(patients, "patientId", id);
+  var name = prompt("Full name:", p.fullName);
+  if (name == null || name == "") { return; }
+  var phone = prompt("Phone:", p.phone);
+  if (phone == null || phone == "") { return; }
+  p.fullName = name;
+  p.phone = phone;
+  saveData("patients", patients);
+  showTable();
+}
+
+function removePatient(id) {
+  var appts = getData("appointments");
+  for (var i = 0; i < appts.length; i++) {
+    if (appts[i].patientId == id) {
+      alert("Cannot delete: this patient has appointment records");
+      return;
+    }
+  }
+  if (confirm("Delete this patient?") == false) { return; }
+  var patients = getData("patients");
+  var newList = [];
+  for (var j = 0; j < patients.length; j++) {
+    if (patients[j].patientId != id) { newList.push(patients[j]); }
+  }
+  saveData("patients", newList);
+  showTable();
+}
+
+showTable();
+</script>
+</body>
+</html>

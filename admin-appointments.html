@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>Manage Appointments</title>
+</head>
+<body>
+<h1>Manage Appointments</h1>
+<div id="nav">
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="admin-doctors.html">Doctors</a>
+<a href="admin-patients.html">Patients</a>
+<a href="admin-appointments.html">Appointments</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<label>Filter by status:</label>
+<select id="filter" onchange="showTable()">
+  <option value="">All</option>
+  <option>SCHEDULED</option>
+  <option>CONFIRMED</option>
+  <option>CANCELLED</option>
+  <option>COMPLETED</option>
+  <option>NO_SHOW</option>
+</select>
+<table id="table"></table>
+
+<script src="data.js"></script>
+<script>
+checkRole("admin");
+
+function showTable() {
+  var filter = document.getElementById("filter").value;
+  var appts = getData("appointments");
+  var html = "<tr><th>ID</th><th>Date</th><th>Time</th><th>Doctor</th><th>Patient</th><th>Status</th><th>Notes</th><th>Action</th></tr>";
+  for (var i = 0; i < appts.length; i++) {
+    var a = appts[i];
+    if (filter == "" || a.status == filter) {
+      var slot = findItem(getData("timeSlots"), "slotId", a.slotId);
+      var doctor = findItem(getData("doctors"), "doctorId", a.doctorId);
+      var patient = findItem(getData("patients"), "patientId", a.patientId);
+      var button = "";
+      if (a.status == "SCHEDULED" || a.status == "CONFIRMED") {
+        button = '<button onclick="cancelIt(' + a.appointmentId + ')">Cancel</button>';
+      }
+      html = html + "<tr><td>" + a.appointmentId + "</td><td>" + slot.date + "</td><td>" + slot.startTime + "</td><td>" + doctor.fullName + "</td><td>" + patient.fullName + "</td><td>" + a.status + "</td><td>" + a.notes + "</td><td>" + button + "</td></tr>";
+    }
+  }
+  document.getElementById("table").innerHTML = html;
+}
+
+function cancelIt(id) {
+  var reason = prompt("Reason for cancelling:");
+  if (reason == null || reason == "") { return; }
+  cancelAppointment(id, reason);     // this also frees the slot
+  showTable();
+}
+
+showTable();
+</script>
+</body>
+</html>

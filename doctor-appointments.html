@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>My Appointments</title>
+</head>
+<body>
+<h1>My Appointments</h1>
+<div id="nav">
+<a href="doctor-dashboard.html">Dashboard</a>
+<a href="doctor-schedule.html">Daily Schedule</a>
+<a href="doctor-appointments.html">Appointments</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<table id="table"></table>
+
+<script src="data.js"></script>
+<script>
+var me = checkRole("doctor");
+
+function showTable() {
+  var appts = getData("appointments");
+  var html = "<tr><th>ID</th><th>Date</th><th>Time</th><th>Patient</th><th>Status</th><th>Notes</th><th>Action</th></tr>";
+  for (var i = 0; i < appts.length; i++) {
+    var a = appts[i];
+    if (a.doctorId == me.id) {      // only my appointments
+      var slot = findItem(getData("timeSlots"), "slotId", a.slotId);
+      var patient = findItem(getData("patients"), "patientId", a.patientId);
+      var buttons = "";
+      if (a.status == "SCHEDULED") {
+        buttons = buttons + '<button onclick="confirmIt(' + a.appointmentId + ')">Confirm</button> ';
+      }
+      if (a.status == "SCHEDULED" || a.status == "CONFIRMED") {
+        buttons = buttons + '<button onclick="completeIt(' + a.appointmentId + ')">Complete</button> ';
+        buttons = buttons + '<button onclick="noShowIt(' + a.appointmentId + ')">No-show</button>';
+      }
+      html = html + "<tr><td>" + a.appointmentId + "</td><td>" + slot.date + "</td><td>" + slot.startTime + "</td><td>" + patient.fullName + "</td><td>" + a.status + "</td><td>" + a.notes + "</td><td>" + buttons + "</td></tr>";
+    }
+  }
+  document.getElementById("table").innerHTML = html;
+}
+
+function updateStatus(id, status) {
+  var appt = findItem(getData("appointments"), "appointmentId", id);
+  if (appt.doctorId != me.id) { alert("This is not your appointment"); return; }
+  changeStatus(id, status, "");
+  showTable();
+}
+function confirmIt(id) { updateStatus(id, "CONFIRMED"); }
+function completeIt(id) { updateStatus(id, "COMPLETED"); }
+function noShowIt(id) { updateStatus(id, "NO_SHOW"); }
+
+showTable();
+</script>
+</body>
+</html>

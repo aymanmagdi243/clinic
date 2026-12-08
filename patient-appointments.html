@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>My Appointments</title>
+</head>
+<body>
+<h1>My Appointments</h1>
+<div id="nav">
+<a href="patient-dashboard.html">Dashboard</a>
+<a href="patient-doctors.html">Doctors</a>
+<a href="patient-book.html">Book Appointment</a>
+<a href="patient-appointments.html">My Appointments</a>
+<a href="patient-profile.html">My Profile</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<table id="table"></table>
+<p id="message"></p>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+<script>
+var me = checkRole("patient");   // only a logged in patient can open this page
+showAppointments();
+</script>
+</body>
+</html>

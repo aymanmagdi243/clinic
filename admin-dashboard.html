@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>Admin Dashboard</title>
+</head>
+<body>
+<h1>Admin Dashboard</h1>
+<div id="nav">
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="admin-doctors.html">Doctors</a>
+<a href="admin-patients.html">Patients</a>
+<a href="admin-appointments.html">Appointments</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<div class="stat">Doctors<br><b id="doctors"></b></div>
+<div class="stat">Patients<br><b id="patients"></b></div>
+<div class="stat">All appointments<br><b id="all"></b></div>
+<div class="stat">Active appointments<br><b id="active"></b></div>
+
+<script src="data.js"></script>
+<script>
+checkRole("admin");
+var appts = getData("appointments");
+var active = 0;
+for (var i = 0; i < appts.length; i++) {
+  if (appts[i].status == "SCHEDULED" || appts[i].status == "CONFIRMED") { active = active + 1; }
+}
+document.getElementById("doctors").textContent = getData("doctors").length;
+document.getElementById("patients").textContent = getData("patients").length;
+document.getElementById("all").textContent = appts.length;
+document.getElementById("active").textContent = active;
+</script>
+</body>
+</html>

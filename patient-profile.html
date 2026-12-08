@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>My Profile</title>
+</head>
+<body>
+<h1>My Profile</h1>
+<div id="nav">
+<a href="patient-dashboard.html">Dashboard</a>
+<a href="patient-doctors.html">Doctors</a>
+<a href="patient-book.html">Book Appointment</a>
+<a href="patient-appointments.html">My Appointments</a>
+<a href="patient-profile.html">My Profile</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<form>
+  <label>Patient ID:</label>
+  <input type="text" id="patientId" readonly><br><br>
+
+  <label>Full Name:</label>
+  <input type="text" id="fullName"><br><br>
+
+  <label>Email:</label>
+  <input type="email" id="email" readonly><br><br>
+
+  <label>Phone:</label>
+  <input type="text" id="phone"><br><br>
+
+  <label>Gender:</label>
+  <select id="gender">
+    <option>Male</option>
+    <option>Female</option>
+  </select><br><br>
+
+  <button type="button" onclick="doUpdateProfile()">Update Profile</button>
+</form>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+<script>
+var me = checkRole("patient");   // only a logged in patient can open this page
+showProfile();
+</script>
+</body>
+</html>

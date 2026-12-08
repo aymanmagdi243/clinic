@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>Doctors</title>
+</head>
+<body>
+<h1>Search Doctors</h1>
+<div id="nav">
+<a href="patient-dashboard.html">Dashboard</a>
+<a href="patient-doctors.html">Doctors</a>
+<a href="patient-book.html">Book Appointment</a>
+<a href="patient-appointments.html">My Appointments</a>
+<a href="patient-profile.html">My Profile</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<label>Specialty:</label>
+<select id="specialty"></select>
+<button type="button" onclick="searchDoctors()">Search Doctors</button>
+<p id="message"></p>
+<table id="table"></table>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+<script>
+var me = checkRole("patient");   // only a logged in patient can open this page
+var specialties = getData("specialties");
+var select = document.getElementById("specialty");
+select.innerHTML = '<option value="">All specialties</option>';
+for (var i = 0; i < specialties.length; i++) {
+  select.innerHTML = select.innerHTML + '<option value="' + specialties[i].specialtyId + '">' + specialties[i].name + '</option>';
+}
+searchDoctors();
+</script>
+</body>
+</html>

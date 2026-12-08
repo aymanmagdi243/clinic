@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>Patient Dashboard</title>
+</head>
+<body>
+<h1>Patient Dashboard</h1>
+<div id="nav">
+<a href="patient-dashboard.html">Dashboard</a>
+<a href="patient-doctors.html">Doctors</a>
+<a href="patient-book.html">Book Appointment</a>
+<a href="patient-appointments.html">My Appointments</a>
+<a href="patient-profile.html">My Profile</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<h2 id="hello"></h2>
+<div class="stat">Upcoming appointments<br><b id="upcoming"></b></div>
+<div class="stat">Completed<br><b id="done"></b></div>
+<div class="stat">Cancelled<br><b id="cancelled"></b></div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+<script>
+var me = checkRole("patient");   // only a logged in patient can open this page
+var patient = getPatient();
+var appts = getData("appointments");
+var upcoming = 0;
+var done = 0;
+var cancelled = 0;
+for (var i = 0; i < appts.length; i++) {
+  var a = appts[i];
+  if (a.patientId == me.id) {
+    var slot = findItem(getData("timeSlots"), "slotId", a.slotId);
+    if ((a.status == "SCHEDULED" || a.status == "CONFIRMED") && slot.date >= today()) { upcoming = upcoming + 1; }
+    if (a.status == "COMPLETED") { done = done + 1; }
+    if (a.status == "CANCELLED") { cancelled = cancelled + 1; }
+  }
+}
+document.getElementById("hello").textContent = "Welcome, " + patient.fullName + " (Patient ID " + patient.patientId + ")";
+document.getElementById("upcoming").textContent = upcoming;
+document.getElementById("done").textContent = done;
+document.getElementById("cancelled").textContent = cancelled;
+</script>
+</body>
+</html>

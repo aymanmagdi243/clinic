@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="staff.css">
+<title>Doctor Dashboard</title>
+</head>
+<body>
+<h1>Doctor Dashboard</h1>
+<div id="nav">
+<a href="doctor-dashboard.html">Dashboard</a>
+<a href="doctor-schedule.html">Daily Schedule</a>
+<a href="doctor-appointments.html">Appointments</a>
+<a href="index.html" onclick="logout()">Logout</a>
+</div>
+<h2 id="hello"></h2>
+<div class="stat">Today's appointments<br><b id="todayCount"></b></div>
+<div class="stat">Active appointments<br><b id="activeCount"></b></div>
+<div class="stat">Completed<br><b id="doneCount"></b></div>
+
+<script src="data.js"></script>
+<script>
+var me = checkRole("doctor");
+var doctor = findItem(getData("doctors"), "doctorId", me.id);
+var appts = getData("appointments");
+var slots = getData("timeSlots");
+var todayCount = 0;
+var activeCount = 0;
+var doneCount = 0;
+
+for (var i = 0; i < appts.length; i++) {
+  var a = appts[i];
+  if (a.doctorId == me.id) {
+    if (a.status == "SCHEDULED" || a.status == "CONFIRMED") {
+      activeCount = activeCount + 1;
+      var slot = findItem(slots, "slotId", a.slotId);
+      if (slot.date == today()) { todayCount = todayCount + 1; }
+    }
+    if (a.status == "COMPLETED") { doneCount = doneCount + 1; }
+  }
+}
+document.getElementById("hello").textContent = "Welcome, " + doctor.fullName;
+document.getElementById("todayCount").textContent = todayCount;
+document.getElementById("activeCount").textContent = activeCount;
+document.getElementById("doneCount").textContent = doneCount;
+</script>
+</body>
+</html>
